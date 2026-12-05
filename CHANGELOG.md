@@ -1,4 +1,8 @@
-﻿# 1.1.24
+﻿# 1.1.25
+- Fix editor hanging on restart steps in newer Unity 6000+ versions.
+- Fix package version check for disk/branch installs and a null reference (upstream PR nomnomab/unity-project-patcher#15).
+
+# 1.1.24
 - Fix NRE in PatcherWindow/Utility when package list fetch fails
 
 # 1.1.23
@@ -16,10 +20,14 @@
 - Integrated the Unity TMP Import fix for Unity 6000+
 
 # 1.1.19
-- fixed an Small issue with `ChangeSceneListStep` for versions below Unity 6000
+- Fix a small issue with `ChangeSceneListStep` on versions below Unity 6000+
 
 # 1.1.18
-- Starting work on adding support for Unity version 6000+
+- Start adding support for Unity 6000+
+- Add Linux support from upstream PR #10 (N4T4NM): launch AssetRipper via `dotnet`, use `ToOSPath` for path separators
+- Add `PatcherPipeline.log` and clearer step failure / crash-detection messages
+- Add `ChangeSceneListStep`
+- Point version checks and BepInEx install at this fork
 
 # 1.1.17
 
