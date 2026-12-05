@@ -116,7 +116,7 @@ namespace Nomnom.UnityProjectPatcher.Editor.Steps {
                             case StepResult.RestartEditor:
                                 index++;
                                 SaveProgress(false);
-                                AssetDatabase.StartAssetEditing();
+                                EditorApplication.LockReloadAssemblies();
                                 EditorApplication.OpenProject(Directory.GetCurrentDirectory());
                                 return false;
                             case StepResult.Failure:
