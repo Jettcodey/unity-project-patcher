@@ -14,10 +14,11 @@
 <span> · </span>
 <a href="https://github.com/Jettcodey/unity-project-patcher/issues/">Request Feature</a>
 </h4>
-
 </div>
-
 <br />
+
+> [!NOTE]
+> This is a hard fork of [nomnomab/unity-project-patcher](https://github.com/nomnomab/unity-project-patcher), built upon the Linux support from [PR #10](https://github.com/nomnomab/unity-project-patcher/pull/10). See the [changelog](CHANGELOG.md) for changes since.
 
 <!-- Table of Contents -->
 # Table of Contents
@@ -31,27 +32,25 @@
   - [Patcher Configs](#patcher-configs)
   - [Custom Game Wrapper](#custom-game-wrapper)
 - [FAQ](#faq)
-- [Games I Tested With](#games-i-tested-with)
 
 <!-- About the Project -->
 ## About the Project
+
 This tool takes a unity game, extracts its assets/scripts/etc, and then generates a project for usage in the Unity editor.
-> [!CAUTION]
-> Linux support is **highly experimental**, and you may experience issues.\
-> Compatibility may also vary depending on the game wrapper being used, as Linux-specific differences need to be taken into account.
 
 > [!IMPORTANT]
-> Only supports Mono games at the moment!
->
-> This tool does not distribute game files. It simply works off of your copy of the game!
->
+> Only supports Mono games at the moment!\
+> This tool does not distribute game files. It simply works off of your copy of the game!\
 > Also, this tool is for **personal** use only. Do not re-distrubute game files to others.
 
 This core tool *doesn't* patch any game by itself itself, as it's just a core utility. Game wrappers have to utilize this core
 to set up its pipeline, and any specific fixing for that specific game.
 
-> [!NOTE]  
+> [!NOTE]
 > I will *not* be taking requests for game wrappers to make 👍
+
+> [!CAUTION]
+> Linux compatibility may also vary depending on the game wrapper being used, as Linux-specific differences need to be taken into account.
 
 <!-- Features -->
 ## Features
@@ -87,7 +86,7 @@ This project is bundled with the following packages:
     - This uses version `2024-04-29-git-cf4af4bca0-essentials_build-www.gyan.dev` from
       https://www.gyan.dev/ffmpeg/builds/, which is available under the terms
       of [GPL v3](https://github.com/FFmpeg/FFmpeg?tab=GPL-3.0-3-ov-file).
-[Newtonsoft Json 2.0.0](https://docs.unity3d.com/Packages/com.unity.nuget.newtonsoft-json@3.2/manual/index.html): `com.unity.nuget.newtonsoft-json#2.0.0`
+- [Newtonsoft Json 2.0.0](https://docs.unity3d.com/Packages/com.unity.nuget.newtonsoft-json@3.2/manual/index.html): `com.unity.nuget.newtonsoft-json#2.0.0`
 
 ### Gets Downloaded
 
@@ -103,7 +102,7 @@ downloded from the releases of my fork [here](https://github.com/Jettcodey/Asset
 You will have to make sure you have the following before using the tool in any way:
 
 - [Git](https://git-scm.com/download/win)
-- [.NET 10.0](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
+- [.NET 10.0](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
     - To run Asset Ripper
 
 <!-- Installation -->
