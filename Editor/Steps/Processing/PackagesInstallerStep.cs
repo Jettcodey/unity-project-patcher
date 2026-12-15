@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -24,17 +25,7 @@ namespace Nomnom.UnityProjectPatcher.Editor.Steps {
         public UniTask<StepResult> Run() {
             var settings = this.GetSettings();
             var packages = settings.ExactPackagesFound;
-            var gitPackages = settings.GitPackages;
-            var allPackages = packages
-                .Concat(gitPackages.Select(x => new FoundPackageInfo(x.version, null, null, PackageMatchType.Exact)))
-                .ToArray();
-            // var gitPackages = settings.GitPackages;
-
-            // var packageStrings = packages
-            //     .Select(x => x.ToString())
-            //     .Concat(gitPackages.Select(x => x.ToString()))
-            //     .ToArray();
-            
+                        
             EditorUtility.DisplayProgressBar("Installing packages", "Checking if packages are already installed", 0.25f);
             try {
                 var packageList = Client.List(false, false);
@@ -46,10 +37,7 @@ namespace Nomnom.UnityProjectPatcher.Editor.Steps {
                     }
                 }
 
-                var missingPackages = allPackages
-                    .Where(x => packageList.Result.All(y => y.name != x.name))
-                    .Select(x => x.ToString())
-                    .ToArray();
+                var missingPackages = GetMissingPackages(packageList.Result);
 
                 if (!missingPackages.Any()) {
                     return UniTask.FromResult(StepResult.Success);
@@ -90,11 +78,8 @@ namespace Nomnom.UnityProjectPatcher.Editor.Steps {
                         throw new Exception($"Failed to list packages! [{packageList.Error.errorCode}] {packageList.Error.message}");
                     }
                 }
-                
-                missingPackages = allPackages
-                    .Where(x => packageList.Result.All(y => y.name != x.name))
-                    .Select(x => x.ToString())
-                    .ToArray();
+
+                missingPackages = GetMissingPackages(packageList.Result);
 
                 if (!missingPackages.Any()) {
                     EditorUtility.ClearProgressBar();
@@ -125,6 +110,41 @@ namespace Nomnom.UnityProjectPatcher.Editor.Steps {
             }
             
             return UniTask.FromResult(StepResult.Recompile);
+        }
+
+        private string[] GetMissingPackages(IEnumerable<UnityEditor.PackageManager.PackageInfo> installedPackages) {
+            var settings = this.GetSettings();
+            var installed = installedPackages.ToArray();
+            var dependencies = ReadManifestDependencies();
+
+            var missing = settings.ExactPackagesFound
+                .Where(x => installed.All(y => y.name != x.name))
+                .Select(x => x.ToString());
+
+            // git packages also count as missing when the manifest holds a different url or ref
+            var missingGit = settings.GitPackages
+                .Where(x => installed.All(y => y.name != x.name) || IsManifestVersionDifferent(dependencies, x))
+                .Select(x => x.version);
+
+            return missing.Concat(missingGit).ToArray();
+        }
+
+        private static JObject ReadManifestDependencies() {
+            var manifestFile = Path.GetFullPath(Path.Combine("Packages", "manifest.json"));
+            if (!File.Exists(manifestFile)) {
+                return null;
+            }
+
+            var manifest = JObject.Parse(File.ReadAllText(manifestFile.ToValidPath()));
+            return manifest["dependencies"] as JObject;
+        }
+
+        private static bool IsManifestVersionDifferent(JObject dependencies, GitPackageInfo package) {
+            if (dependencies == null) {
+                return false;
+            }
+
+            return dependencies.Value<string>(package.name) != package.version;
         }
 
         private bool ManuallyResolveManifest() {

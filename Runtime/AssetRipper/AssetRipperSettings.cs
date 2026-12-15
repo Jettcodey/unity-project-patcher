@@ -30,7 +30,7 @@ namespace Nomnom.UnityProjectPatcher.AssetRipper {
         public IReadOnlyList<string> FoldersToExcludeFromRead => _foldersToExcludeFromRead.Select(x => x.ToOSPath()).ToList();
         public IReadOnlyList<string> ProjectSettingFilesToCopy => _projectSettingFilesToCopy.Select(x => x.ToOSPath()).ToList();
         
-        const string defaultBuildUrl = "https://github.com/nomnomab/AssetRipper/releases/download/v1.0.12-patcher/Release.zip";
+        const string defaultBuildUrl = "https://github.com/Jettcodey/AssetRipper/releases/download/v3.2/AssetRipper-Win.zip";
         public string BuildUrl => string.IsNullOrWhiteSpace(_customBuildUrl) ? defaultBuildUrl : _customBuildUrl;
         
         // public bool NeedsManualRip => _configurationData.Processing.enableStaticMeshSeparation;
@@ -185,7 +185,13 @@ namespace Nomnom.UnityProjectPatcher.AssetRipper {
             var data = _configurationData;
             data.Processing.enableAssetDeduplication = false;
             data.Processing.enableStaticMeshSeparation = false;
+            data.Import.defaultVersion = NormalizeVersion(data.Import.defaultVersion);
+            data.Import.targetVersion = NormalizeVersion(data.Import.targetVersion);
             return JsonConvert.SerializeObject(data, Formatting.Indented);
+        }
+
+        private static string NormalizeVersion(string version) {
+            return string.IsNullOrWhiteSpace(version) ? Import.UnsetVersion : version.Trim();
         }
 
         public void SaveToConfig() {
@@ -207,6 +213,8 @@ namespace Nomnom.UnityProjectPatcher.AssetRipper {
         public Import Import = new Import {
             scriptContentLevel = ScriptContentLevel.Level2,
             streamingAssetsMode = StreamingAssetsMode.Extract,
+            targetVersion = Import.UnsetVersion,
+            defaultVersion = Import.UnsetVersion,
         };
 
         [SerializeField]
@@ -236,6 +244,18 @@ namespace Nomnom.UnityProjectPatcher.AssetRipper {
         [JsonProperty("BundledAssetsExportMode")]
         [Tooltip("GroupByAssetType: Bundled assets are treated the same as assets from other files.\n\nGroupByBundleName: Bundled assets are grouped by their asset bundle name.\n\nDirectExport: Bundled assets are exported without grouping.")]
         public BundledAssetsExportMode bundledAssetsExportMode;
+
+        public const string UnsetVersion = "0.0.0a0";
+
+        [JsonProperty("DefaultVersion", DefaultValueHandling = DefaultValueHandling.Ignore)]
+        [DefaultValue(UnsetVersion)]
+        [Tooltip("The default version used if the version has been stripped/unknown. Example: 2022.3.62f3\n\nIf set 0.0.0a0 it's off.")]
+        public string defaultVersion;
+
+        [JsonProperty("TargetVersion", DefaultValueHandling = DefaultValueHandling.Ignore)]
+        [DefaultValue(UnsetVersion)]
+        [Tooltip("The target version to convert all assets to. Experimental. Example: 2022.3.62f3\n\nIf set 0.0.0a0 it's off.")]
+        public string targetVersion;
     }
 
     [Serializable]
@@ -329,24 +349,6 @@ namespace Nomnom.UnityProjectPatcher.AssetRipper {
     public enum StreamingAssetsMode {
         Ignore,
         Extract,
-    }
-
-    [Serializable]
-    public struct DefaultVersion {
-        [JsonProperty("Major")]
-        public int major;
-
-        [JsonProperty("Minor")]
-        public int minor;
-
-        [JsonProperty("Build")]
-        public int build;
-
-        [JsonProperty("Type")]
-        public int type;
-
-        [JsonProperty("TypeNumber")]
-        public int typeNumber;
     }
 
     public enum BundledAssetsExportMode {
