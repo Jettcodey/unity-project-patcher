@@ -1,4 +1,12 @@
-﻿# 1.1.25
+﻿# 1.1.26
+- Add `DefaultVersion` and `TargetVersion` to the AssetRipper import settings, left out of the config when unset (PR Jettcodey/unity-project-patcher#1 by al3ks1s).
+- Don't reinstall git packages that are already installed, reinstall them when the url or ref in the settings changes (PR Jettcodey/unity-project-patcher#1 by al3ks1s).
+- Restrict the Runtime assembly to the Editor so Addressables builds don't pull in the patcher (PR Jettcodey/unity-project-patcher#1 by al3ks1s). 
+  - If you use the [Jettcodey/unity-project-patcher-bepinex](https://github.com/Jettcodey/unity-project-patcher-bepinex) , version 1.0.10+ is required.
+- Change the default AssetRipper build to Jettcodey/AssetRipper v3.2.
+- Remove the unused `DefaultVersion` struct.
+
+# 1.1.25
 - Fix editor hanging on restart steps in newer Unity 6000+ versions.
 - Fix package version check for disk/branch installs and a null reference (upstream PR nomnomab/unity-project-patcher#15).
 
